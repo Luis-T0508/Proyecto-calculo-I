@@ -1,0 +1,2169 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plataforma de Servicios Digitales — Cálculo I | Universidad NUR</title>
+  <meta name="description"
+    content="Modelado, Análisis y Optimización de una Plataforma de Servicios Digitales. Proyecto Semestral de Cálculo I — Universidad NUR, Ingeniería de Sistemas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <!-- Chart.js para los gráficos dinámicos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Plotly para gráficos 3D -->
+  <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+
+  <style>
+    /* ═══════════════════════════════════════════════════════════
+       DESIGN TOKENS  —  Paleta de colores claros y limpios
+       ═══════════════════════════════════════════════════════════ */
+    :root {
+      --bg-base: #f8fafc;
+      /* Gris pizarra muy claro */
+      --bg-surface: #ffffff;
+      /* Blanco puro */
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #f8fafc;
+
+      --primary: #2563eb;
+      /* Azul corporativo */
+      --primary-dark: #1d4ed8;
+      --primary-glow: rgba(37, 99, 235, 0.08);
+
+      --accent: #059669;
+      /* Verde esmeralda */
+      --accent-dark: #047857;
+      --accent-glow: rgba(5, 150, 105, 0.08);
+
+      --amber: #d97706;
+      /* Ámbar/Naranja */
+      --red: #dc2626;
+      /* Rojo */
+
+      --text-h: #0f172a;
+      /* Slate 900 */
+      --text-body: #334155;
+      /* Slate 700 */
+      --text-muted: #64748b;
+      /* Slate 500 */
+      --text-label: #475569;
+      /* Slate 600 */
+
+      --border: #e2e8f0;
+      /* Slate 200 */
+      --border-focus: #3b82f6;
+
+      --radius-sm: 6px;
+      --radius: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --shadow-glow: 0 0 40px rgba(37, 99, 235, 0.05);
+
+      --font: 'Inter', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+
+      --nav-h: 64px;
+    }
+
+    /* ── RESET ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-base);
+      color: var(--text-body);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════════════════════════ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: var(--nav-h);
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 2rem;
+      gap: 1rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+    }
+
+    .nav-logo {
+      font-size: 1.1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -.5px;
+    }
+
+    .nav-sub {
+      font-size: .75rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .nav-badge {
+      font-size: .7rem;
+      font-weight: 600;
+      background: var(--primary-glow);
+      border: 1px solid rgba(37, 99, 235, 0.15);
+      color: var(--primary);
+      padding: .2rem .6rem;
+      border-radius: 99px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════════════════════════ */
+    .hero {
+      padding: calc(var(--nav-h) + 4rem) 2rem 3rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(37, 99, 235, .04) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 30% at 80% 60%, rgba(16, 185, 129, .03) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: .8rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      font-weight: 800;
+      color: var(--text-h);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      justify-content: center;
+    }
+
+    .chip {
+      font-size: .73rem;
+      font-weight: 500;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-label);
+      padding: .3rem .8rem;
+      border-radius: 99px;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       LAYOUT PRINCIPAL
+    ══════════════════════════════════════════════════════════════ */
+    .app {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1.5rem 5rem;
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SIDEBAR MENU
+    ══════════════════════════════════════════════════════════════ */
+    .sidebar {
+      position: sticky;
+      top: calc(var(--nav-h) + 1rem);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sidebar-head {
+      padding: 1.1rem 1.2rem .8rem;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      padding: .8rem 1.2rem;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-body);
+      font-family: var(--font);
+      font-size: .88rem;
+      text-align: left;
+      transition: background .15s, color .15s;
+      border-left: 3px solid transparent;
+    }
+
+    .menu-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-h);
+    }
+
+    .menu-btn.active {
+      background: var(--primary-glow);
+      color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .menu-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      background: rgba(0, 0, 0, 0.03);
+      flex-shrink: 0;
+    }
+
+    .menu-btn.active .menu-icon {
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       PANEL PRINCIPAL
+    ══════════════════════════════════════════════════════════════ */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Parámetros globales */
+    .params-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: .78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: var(--primary);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .params-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: .9rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+    }
+
+    .field label {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--text-label);
+      letter-spacing: .04em;
+    }
+
+    .field input {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-h);
+      font-family: var(--mono);
+      font-size: .88rem;
+      padding: .5rem .7rem;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .field input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    .field .hint {
+      font-size: .65rem;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    /* ── SECCIONES ── */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: none;
+      animation: fadeUp .35s ease;
+    }
+
+    .section-card.visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .section-header {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #fafcfd;
+    }
+
+    .section-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      background: var(--primary-glow);
+      border: 1px solid rgba(37, 99, 235, 0.15);
+      flex-shrink: 0;
+    }
+
+    .section-icon.green {
+      background: var(--accent-glow);
+      border-color: rgba(5, 150, 105, 0.15);
+    }
+
+    .section-icon.amber {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.15);
+    }
+
+    .section-icon.red {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: rgba(220, 38, 38, 0.15);
+    }
+
+    .section-info {
+      flex: 1;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-h);
+    }
+
+    .section-formula {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--text-muted);
+      margin-top: .15rem;
+    }
+
+    .section-body {
+      padding: 1.5rem;
+    }
+
+    /* ── ACCIONES Y CONTROLES ── */
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      margin-bottom: 1.2rem;
+      align-items: center;
+    }
+
+    .btn-calc {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .6rem 1.4rem;
+      background: var(--primary);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-family: var(--font);
+      font-size: .88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color .15s, transform .1s, box-shadow .2s;
+    }
+
+    .btn-calc:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-calc:active {
+      transform: translateY(1px);
+    }
+
+    .btn-calc.green {
+      background: var(--accent);
+    }
+
+    .btn-calc.green:hover {
+      background-color: var(--accent-dark);
+    }
+
+    .btn-calc.full {
+      width: 100%;
+      justify-content: center;
+      font-size: .95rem;
+      padding: .75rem;
+    }
+
+    /* Botón Mostrar Ecuación */
+    .btn-toggle-eq {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .55rem 1.2rem;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-label);
+      font-family: var(--font);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+
+    .btn-toggle-eq:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: var(--text-h);
+    }
+
+    /* Contenedor de Ecuación Colapsable */
+    .equation-details {
+      display: none;
+      background: #fafafa;
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-sm);
+      padding: 1.1rem;
+      margin-bottom: 1.2rem;
+      font-size: .84rem;
+      line-height: 1.6;
+      animation: fadeUp .2s ease;
+    }
+
+    .equation-details.visible {
+      display: block;
+    }
+
+    .equation-title {
+      font-weight: 700;
+      color: var(--text-h);
+      margin-bottom: .4rem;
+    }
+
+    /* ── RESULT BOX ── */
+    .result-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.4rem;
+      display: none;
+      animation: fadeUp .3s ease;
+      margin-bottom: 1.2rem;
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: .4rem 0;
+      border-bottom: 1px solid rgba(0, 0, 0, .04);
+    }
+
+    .result-row:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      font-size: .8rem;
+      color: var(--text-label);
+    }
+
+    .result-val {
+      font-family: var(--mono);
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-h);
+    }
+
+    .result-val.pos {
+      color: var(--accent);
+    }
+
+    .result-val.neg {
+      color: var(--red);
+    }
+
+    .result-val.neu {
+      color: var(--amber);
+    }
+
+    .interp {
+      margin-top: 1rem;
+      padding: .8rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .interp.pos {
+      background: #ecfdf5;
+      border: 1px solid #d1fae5;
+      color: #065f46;
+    }
+
+    .interp.neg {
+      background: #fef2f2;
+      border: 1px solid #fee2e2;
+      color: #991b1b;
+    }
+
+    .interp.neu {
+      background: #fffbeb;
+      border: 1px solid #fef3c7;
+      color: #92400e;
+    }
+
+    .interp.info {
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: #1e40af;
+    }
+
+    /* ── GRÁFICOS CONTAINER ── */
+    .chart-container {
+      position: relative;
+      height: 280px;
+      width: 100%;
+      margin-top: 1.2rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: none;
+    }
+
+    .chart-container.show {
+      display: block;
+    }
+
+    /* ── PASO A PASO ── */
+    .steps {
+      background: #ffffff;
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.2rem;
+      font-family: var(--mono);
+      font-size: .8rem;
+      color: var(--text-label);
+      line-height: 2;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+
+    .steps .step-h {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: .3rem;
+    }
+
+    .steps .hl {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .steps .hlb {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .steps .star {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* ── RESUMEN TABLE ── */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .summary-block {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+
+    .summary-block h4 {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: .8rem;
+    }
+
+    .sb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: .28rem 0;
+      border-bottom: 1px solid rgba(0, 0, 0, .03);
+      font-size: .82rem;
+    }
+
+    .sb-row:last-child {
+      border-bottom: none;
+    }
+
+    .sb-k {
+      color: var(--text-label);
+    }
+
+    .sb-v {
+      font-family: var(--mono);
+      font-weight: 600;
+      color: var(--text-h);
+    }
+
+    .conclusions {
+      grid-column: 1/-1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.2rem;
+    }
+
+    .conclusions h4 {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      margin-bottom: .8rem;
+    }
+
+    .concl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: .6rem;
+      padding: .45rem 0;
+      font-size: .85rem;
+      border-bottom: 1px solid rgba(0, 0, 0, .04);
+    }
+
+    .concl-item:last-child {
+      border-bottom: none;
+    }
+
+    .concl-ico {
+      font-size: 1rem;
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+
+    /* ── KPIS ── */
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .kpi {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+    }
+
+    .kpi-label {
+      font-size: .7rem;
+      color: var(--text-muted);
+      margin-bottom: .4rem;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-h);
+    }
+
+    .kpi-val.pos {
+      color: var(--accent);
+    }
+
+    .kpi-val.neg {
+      color: var(--red);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════════════════════════ */
+    @media (max-width: 768px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .menu-list {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      .menu-btn {
+        flex: 1 1 120px;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 2.5rem;
+      border-top: 1px solid var(--border);
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-top: 3rem;
+      background: #ffffff;
+    }
+
+    footer span {
+      color: var(--primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════ NAV ══════════════════ -->
+  <nav>
+    <div class="nav-logo">⬡ PLATAFORMA DE SERVICIO DIGITAL</div>
+    <span class="nav-badge">Cálculo I</span>
+    <span class="nav-sub">Proyecto de Primer Semestre</span>
+  </nav>
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <section class="hero">
+    <p class="hero-eyebrow">CÁLCULO I · PROYECTO DE PRIMER SEMESTRE</p>
+    <h1 class="hero-title">
+      <span>PLATAFORMA DE SERVICIO DIGITAL</span>
+    </h1>
+    <p class="hero-sub">
+      Visualiza e interpreta el comportamiento de usuarios, costos, ingresos y beneficios mediante gráficas dinámicas
+      basadas en cálculo diferencial.
+    </p>
+    <div class="hero-chips">
+      <span class="chip">📈 Modelos Gráficos</span>
+      <span class="chip">∂ Derivadas</span>
+      <span class="chip">⚡ Optimización Real</span>
+      <span class="chip">📊 Colores Claros</span>
+    </div>
+  </section>
+
+  <!-- ══════════════════ APP ══════════════════ -->
+  <div class="app">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+      <div class="sidebar-head">Módulos</div>
+      <div class="menu-list">
+        <button class="menu-btn active" onclick="mostrarSeccion('sec-params', this)">
+          <span class="menu-icon">⚙️</span> Parámetros
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-usuarios', this)">
+          <span class="menu-icon">👥</span> Crecimiento
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-vel-usuarios', this)">
+          <span class="menu-icon">⏱️</span> Velocidad
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-ingresos', this)">
+          <span class="menu-icon">💰</span> Ingresos
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-costos', this)">
+          <span class="menu-icon">📊</span> Costos
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-beneficio', this)">
+          <span class="menu-icon">📉</span> Beneficio
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-derivada', this)">
+          <span class="menu-icon">∂</span> Derivada
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-optimizacion', this)">
+          <span class="menu-icon">⚡</span> Optimización
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-opt-inversion', this)">
+          <span class="menu-icon">💎</span> Inv. Óptima
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-rendimiento', this)">
+          <span class="menu-icon">📉</span> Rendimiento
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-multivariable', this)">
+          <span class="menu-icon">🔷</span> Multivariable
+        </button>
+        <button class="menu-btn" onclick="mostrarSeccion('sec-resumen', this)">
+          <span class="menu-icon">📋</span> Resumen
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── PANEL ── -->
+    <div class="panel">
+
+      <!-- ─── PARÁMETROS GLOBALES ─── -->
+      <div id="sec-params" class="params-card section-card visible">
+        <div class="card-title">Variables globales</div>
+        <div class="params-grid">
+          <div class="field">
+            <label for="p_x">Usuarios (x)</label>
+            <input id="p_x" type="number" value="1000" min="0" step="50" />
+            <span class="hint">Usuarios activos</span>
+          </div>
+          <div class="field">
+            <label for="p_t">Tiempo (t)</label>
+            <input id="p_t" type="number" value="12" min="0" step="1" />
+            <span class="hint">Periodo en meses</span>
+          </div>
+          <div class="field">
+            <label for="p_p">Precio (p)</label>
+            <input id="p_p" type="number" value="25" min="0" step="1" />
+            <span class="hint">Precio mensual unitario</span>
+          </div>
+          <div class="field">
+            <label for="p_k">Costo variable (k)</label>
+            <input id="p_k" type="number" value="8" min="0" step="0.5" />
+            <span class="hint">Costo variable unitario</span>
+          </div>
+          <div class="field">
+            <label for="p_c">Costo fijo (c)</label>
+            <input id="p_c" type="number" value="3000" min="0" step="100" />
+            <span class="hint">Costos fijos totales</span>
+          </div>
+          <div class="field">
+            <label for="p_alpha">Factor α (alpha)</label>
+            <input id="p_alpha" type="number" value="0.005" min="0" step="0.0005" />
+            <span class="hint">Factor cuadrático de escala</span>
+          </div>
+          <div class="field">
+            <label for="p_y">Inversión infra. (y)</label>
+            <input id="p_y" type="number" value="8000" min="0" step="200" />
+            <span class="hint">Inversión tecnológica</span>
+          </div>
+          <div class="field">
+            <label for="p_a">Coef. a (U(t))</label>
+            <input id="p_a" type="number" value="0.8" step="0.1" />
+            <span class="hint">Aceleración cuadrática</span>
+          </div>
+          <div class="field">
+            <label for="p_b">Coef. b (U(t))</label>
+            <input id="p_b" type="number" value="12" step="1" />
+            <span class="hint">Crecimiento lineal base</span>
+          </div>
+          <div class="field">
+            <label for="p_cc">Coef. c (U(t))</label>
+            <input id="p_cc" type="number" value="100" step="10" />
+            <span class="hint">Usuarios en t=0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── CRECIMIENTO ─── -->
+      <div id="sec-usuarios" class="section-card">
+        <div class="section-header">
+          <div class="section-icon">👥</div>
+          <div class="section-info">
+            <div class="section-title">Crecimiento de Usuarios</div>
+            <div class="section-formula">U(t) = a·t² + b·t + c</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="actions-row">
+            <button class="btn-calc" onclick="calcularCrecimiento()">▶ Calcular y Graficar</button>
+            <button class="btn-toggle-eq" onclick="toggleEq('eq-usuarios')">📖 Ver Ecuación</button>
+          </div>
+
+          <div id="eq-usuarios" class="equation-details">
+            <div class="equation-title">Explicación del Modelo:</div>
+            La función cuadrática <strong>U(t) = a·t² + b·t + c</strong> permite modelar el crecimiento no lineal de
+            usuarios.
+            El término <em>a·t²</em> representa la aceleración o desaceleración en la tasa de adopción de la plataforma
+            digital en el tiempo <em>t</em>.
+          </div>
+
+          <div id="res-usuarios" class="result-box">
+            <div class="result-row">
+              <span class="result-label">Función Utilizada</span>
+              <span class="result-val" id="ru-eq">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Base de Usuarios Proyectada</span>
+              <span class="result-val pos" id="ru-val">—</span>
+            </div>
+            <div id="ru-interp" class="interp info"></div>
+          </div>
+
+          <div class="chart-container" id="container-chart-usuarios">
+            <canvas id="chart-usuarios"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── INGRESOS ─── -->
+      <div id="sec-ingresos" class="section-card">
+        <div class="section-header">
+          <div class="section-icon green">💰</div>
+          <div class="section-info">
+            <div class="section-title">Ingresos</div>
+            <div class="section-formula">I(x) = p · x</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="actions-row">
+            <button class="btn-calc green" onclick="calcularIngresos()">▶ Calcular y Graficar</button>
+            <button class="btn-toggle-eq" onclick="toggleEq('eq-ingresos')">📖 Ver Ecuación</button>
+          </div>
+
+          <div id="eq-ingresos" class="equation-details">
+            <div class="equation-title">Explicación del Modelo:</div>
+            La función de ingresos <strong>I(x) = p·x</strong> es un modelo lineal simple donde los ingresos totales
+            dependen directamente
+            de los usuarios <em>x</em> multiplicados por el precio de suscripción <em>p</em>.
+          </div>
+
+          <div id="res-ingresos" class="result-box">
+            <div class="result-row">
+              <span class="result-label">Función Utilizada</span>
+              <span class="result-val" id="ri-eq">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Ingresos Totales (I)</span>
+              <span class="result-val pos" id="ri-val">—</span>
+            </div>
+            <div id="ri-interp" class="interp pos"></div>
+          </div>
+
+          <div class="chart-container" id="container-chart-ingresos">
+            <canvas id="chart-ingresos"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── COSTOS ─── -->
+      <div id="sec-costos" class="section-card">
+        <div class="section-header">
+          <div class="section-icon amber">📊</div>
+          <div class="section-info">
+            <div class="section-title">Costos</div>
+            <div class="section-formula">C(x) = k·x + c + α·x²</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="actions-row">
+            <button class="btn-calc" onclick="calcularCostos()" style="background:var(--amber)">▶ Calcular y
+              Graficar</button>
+            <button class="btn-toggle-eq" onclick="toggleEq('eq-costos')">📖 Ver Ecuación</button>
+          </div>
+
+          <div id="eq-costos" class="equation-details">
+            <div class="equation-title">Explicación del Modelo:</div>
+            La función de costos <strong>C(x) = k·x + c + α·x²</strong> incluye costos fijos <em>c</em>, costos
+            variables proporcionales <em>k·x</em>
+            y un término cuadrático <strong>α·x²</strong> que modela el incremento no lineal del costo operacional
+            debido al crecimiento de la plataforma (por ejemplo, saturación de servidores, mayor ancho de banda o
+            necesidades extras de mantenimiento).
+          </div>
+
+          <div id="res-costos" class="result-box">
+            <div class="result-row">
+              <span class="result-label">Función Utilizada</span>
+              <span class="result-val" id="rc-eq">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Costo Lineal Fijo/Variable (k·x + c)</span>
+              <span class="result-val" id="rc-lineal">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Costo por Escalabilidad (α·x²)</span>
+              <span class="result-val" id="rc-cuad">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Costos Totales (C)</span>
+              <span class="result-val neu" id="rc-val">—</span>
+            </div>
+            <div id="rc-interp" class="interp neu"></div>
+          </div>
+
+          <div class="chart-container" id="container-chart-costos">
+            <canvas id="chart-costos"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── BENEFICIO ─── -->
+      <div id="sec-beneficio" class="section-card">
+        <div class="section-header">
+          <div class="section-icon red">📉</div>
+          <div class="section-info">
+            <div class="section-title">Beneficio</div>
+            <div class="section-formula">B(x) = (p−k)·x − c − α·x²</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="actions-row">
+            <button class="btn-calc" onclick="calcularBeneficio()" style="background:var(--red)">▶ Calcular y
+              Graficar</button>
+            <button class="btn-toggle-eq" onclick="toggleEq('eq-beneficio')">📖 Ver Ecuación</button>
+          </div>
+
+          <div id="eq-beneficio" class="equation-details">
+            <div class="equation-title">Explicación del Modelo:</div>
+            El beneficio neto <strong>B(x) = I(x) - C(x)</strong> resulta de restar los costos totales de los ingresos
+            totales:
+            <strong>B(x) = (p - k)x - c - α·x²</strong>.
+            Es una función cuadrática cóncava hacia abajo (si α > 0), lo que indica la presencia de un punto máximo
+            único de rentabilidad.
+          </div>
+
+          <div id="res-beneficio" class="result-box">
+            <div class="result-row">
+              <span class="result-label">Función Utilizada</span>
+              <span class="result-val" id="rb-eq">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Ingresos I(x)</span>
+              <span class="result-val pos" id="rb-ing">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Costos C(x)</span>
+              <span class="result-val neg" id="rb-cos">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Beneficio Neto (B)</span>
+              <span class="result-val" id="rb-val">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-label">Tasa de Cambio en x (B′(x))</span>
+              <span class="result-val" id="rb-db">—</span>
+            </div>
+            <div id="rb-interp" class="interp info"></div>
+          </div>
+
+          <div class="chart-container" id="container-chart-beneficio">
+            <canvas id="chart-beneficio"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── DERIVADA ─── -->
+      <div id="sec-derivada" class="section-card">
+        <div class="section-header">
+          <div class="section-icon">∂</div>
+          <div class="section-info">
+            <div class="section-title">Derivada del Beneficio</div>
+            <div class="section-formula">B′(x) = (p−k) − 2·α·x</div>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="actions-row">
+            <button class="btn-calc" onclick="calcularDerivada()">▶ Mostrar Procedimiento</button>
+            <button class="btn-toggle-eq" onclick="toggleEq('eq-derivada')">📖 Ver Ecuación</button>
+          </div>
+
+          <div id="eq-derivada" class="equation-details">
+            <div class="equation-title">Explicación del Cálculo:</div>
+            Usando la regla de la potencia en cálculo diferencial, la derivada de <em>B(x) = (p-k)x - c - αx²</em> con
+            respecto a <em>x</em> es:<br>
+            <strong>B′(x) = (p - k) - 2·α·x</strong>.<br>
+            Esta función nos da la pendiente de la curva de beneficio. Si B′(x) > 0, el beneficio está aumentando; si
+            B′(x) < 0, está decreciendo. </div>
+
+              <div id="res-derivada" class="result-box">
+                <div class="steps" id="rd-steps"></div>
+                <div class="result-row">
+                  <span class="result-label">Tasa de cambio marginal (B′(x))</span>
+                  <span class="result-val" id="rd-val">—</span>
+                </div>
+                <div id="rd-interp" class="interp info"></div>
+              </div>
+          </div>
+        </div>
+
+        <!-- ─── OPTIMIZACIÓN ─── -->
+        <div id="sec-optimizacion" class="section-card">
+          <div class="section-header">
+            <div class="section-icon">⚡</div>
+            <div class="section-info">
+              <div class="section-title">Optimización del Beneficio</div>
+              <div class="section-formula">B′(x) = 0 → x* = (p−k) / (2·α)</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions-row">
+              <button class="btn-calc green" onclick="calcularOptimizacion()">▶ Calcular Óptimo y Graficar</button>
+              <button class="btn-toggle-eq" onclick="toggleEq('eq-optimizacion')">📖 Ver Ecuación</button>
+            </div>
+
+            <div id="eq-optimizacion" class="equation-details">
+              <div class="equation-title">Despeje Analítico:</div>
+              Para maximizar el beneficio, igualamos la primera derivada a cero:<br>
+              <em>(p - k) - 2·α·x = 0</em><br>
+              Despejando <em>x</em> obtenemos el punto crítico: <strong>x* = (p - k) / (2·α)</strong>.<br>
+              Para asegurar que es un máximo, verificamos la segunda derivada: <strong>B″(x) = -2·α</strong>, la cual
+              siempre es negativa si α > 0, confirmando un máximo local.
+            </div>
+
+            <div id="res-optimizacion" class="result-box">
+              <div class="steps" id="ro-steps"></div>
+              <div class="kpis" id="ro-kpis"></div>
+              <div id="ro-interp" class="interp info"></div>
+            </div>
+
+            <div class="chart-container" id="container-chart-optimizacion">
+              <canvas id="chart-optimizacion"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── VELOCIDAD DE CRECIMIENTO ─── -->
+        <div id="sec-vel-usuarios" class="section-card">
+          <div class="section-header">
+            <div class="section-icon">⏱️</div>
+            <div class="section-info">
+              <div class="section-title">Velocidad de Crecimiento de Usuarios</div>
+              <div class="section-formula">U'(t) = 2a·t + b</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions-row">
+              <button class="btn-calc" onclick="calcularVelocidadUsuarios()">▶ Calcular y Graficar</button>
+              <button class="btn-toggle-eq" onclick="toggleEq('eq-vel-usuarios')">📖 Ver Ecuación</button>
+            </div>
+            <div id="eq-vel-usuarios" class="equation-details">
+              <div class="equation-title">Explicación del Modelo:</div>
+              La velocidad de crecimiento se obtiene derivando la función de usuarios respecto al tiempo: <strong>U'(t)
+                = 2a·t + b</strong>. Nos indica cuántos usuarios nuevos por mes se están uniendo en el mes <em>t</em>.
+            </div>
+            <div id="res-vel-usuarios" class="result-box">
+              <div class="result-row">
+                <span class="result-label">Velocidad en t</span>
+                <span class="result-val pos" id="rvu-val">—</span>
+              </div>
+              <div id="rvu-interp" class="interp info"></div>
+            </div>
+            <div class="chart-container" id="container-chart-vel-usuarios">
+              <canvas id="chart-vel-usuarios"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── INVERSIÓN ÓPTIMA ─── -->
+        <div id="sec-opt-inversion" class="section-card">
+          <div class="section-header">
+            <div class="section-icon green">💎</div>
+            <div class="section-info">
+              <div class="section-title">Inversión para Máximo Beneficio</div>
+              <div class="section-formula">y* = (p·x / k) - 1</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions-row">
+              <button class="btn-calc green" onclick="calcularOptInversion()">▶ Calcular y Graficar</button>
+              <button class="btn-toggle-eq" onclick="toggleEq('eq-opt-inversion')">📖 Ver Ecuación</button>
+            </div>
+            <div id="eq-opt-inversion" class="equation-details">
+              <div class="equation-title">Explicación del Modelo:</div>
+              Derivando la función multivariable respecto a la inversión <em>y</em> e igualando a cero, obtenemos la
+              inversión exacta para maximizar nuestro retorno.
+            </div>
+            <div id="res-opt-inversion" class="result-box">
+              <div class="result-row">
+                <span class="result-label">Inversión Óptima (y*)</span>
+                <span class="result-val pos" id="roi-val">—</span>
+              </div>
+              <div id="roi-interp" class="interp info"></div>
+            </div>
+            <div class="chart-container" id="container-chart-opt-inversion">
+              <canvas id="chart-opt-inversion"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── RENDIMIENTO ─── -->
+        <div id="sec-rendimiento" class="section-card">
+          <div class="section-header">
+            <div class="section-icon red">📉</div>
+            <div class="section-info">
+              <div class="section-title">Caída de Rendimiento por Saturación</div>
+              <div class="section-formula">P(x) = α·x²</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions-row">
+              <button class="btn-calc" onclick="calcularRendimiento()" style="background:var(--red)">▶ Calcular y
+                Graficar</button>
+              <button class="btn-toggle-eq" onclick="toggleEq('eq-rendimiento')">📖 Ver Ecuación</button>
+            </div>
+            <div id="eq-rendimiento" class="equation-details">
+              <div class="equation-title">Explicación del Modelo:</div>
+              A medida que los usuarios aumentan, la infraestructura se satura, lo que provoca una penalización
+              cuadrática <strong>P(x) = α·x²</strong> en los costos o una caída en el rendimiento.
+            </div>
+            <div id="res-rendimiento" class="result-box">
+              <div class="result-row">
+                <span class="result-label">Penalización Actual</span>
+                <span class="result-val neg" id="rr-val">—</span>
+              </div>
+              <div id="rr-interp" class="interp neg"></div>
+            </div>
+            <div class="chart-container" id="container-chart-rendimiento">
+              <canvas id="chart-rendimiento"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── MULTIVARIABLE ─── -->
+        <div id="sec-multivariable" class="section-card">
+          <div class="section-header">
+            <div class="section-icon green">🔷</div>
+            <div class="section-info">
+              <div class="section-title">Modelo Multivariable</div>
+              <div class="section-formula">F(x,y) = p·x·ln(y+1) − k·y − α·x²</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <div class="actions-row">
+              <button class="btn-calc green" onclick="calcularMultivariable()">▶ Calcular Modelo</button>
+              <button class="btn-toggle-eq" onclick="toggleEq('eq-multivariable')">📖 Ver Ecuación</button>
+            </div>
+
+            <div id="eq-multivariable" class="equation-details">
+              <div class="equation-title">Interpretación de Variables:</div>
+              Esta función de producción/rendimiento <strong>F(x,y)</strong> depende de los usuarios activos <em>x</em>
+              y la inversión en infraestructura tecnológica <em>y</em>.
+              El término <strong>ln(y + 1)</strong> indica que la infraestructura ofrece rendimientos marginales
+              decrecientes (Cálculo Multivariable), es decir, inyectar el doble de capital no duplica indefinidamente la
+              retención o productividad de usuarios.
+            </div>
+
+            <div id="res-multivariable" class="result-box">
+              <div class="result-row">
+                <span class="result-label">Ingreso Escalonado (p·x·ln(y+1))</span>
+                <span class="result-val pos" id="rm-ing">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Costo por Infraestructura (k·y)</span>
+                <span class="result-val neg" id="rm-kinf">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Penalización de Escala (α·x²)</span>
+                <span class="result-val neg" id="rm-pen">—</span>
+              </div>
+              <div class="result-row">
+                <span class="result-label">Resultado Multivariable F(x,y)</span>
+                <span class="result-val" id="rm-val">—</span>
+              </div>
+              <div id="rm-interp" class="interp info"></div>
+            </div>
+            <div class="chart-container" id="container-chart-multivariable" style="height: 400px;">
+              <div id="chart-multivariable-3d" style="width: 100%; height: 100%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── RESUMEN ─── -->
+        <div id="sec-resumen" class="section-card">
+          <div class="section-header">
+            <div class="section-icon">📋</div>
+            <div class="section-info">
+              <div class="section-title">Resumen General</div>
+              <div class="section-formula">Visión agregada de la viabilidad de la plataforma digital</div>
+            </div>
+          </div>
+          <div class="section-body">
+            <button class="btn-calc full green" onclick="calcularResumen()">▶ Generar Resumen e Informes</button>
+            <div id="res-resumen" class="result-box">
+              <div class="summary-grid" id="resumen-grid"></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /panel -->
+    </div><!-- /app -->
+
+    <footer>
+      Proyecto Semestral · <span>Universidad NUR</span> · Ingeniería de Sistemas · Cálculo I ·
+      Grupo: <span>Proyecto X</span>
+    </footer>
+
+    <!-- ══════════════════ JAVASCRIPT ══════════════════ -->
+    <script>
+      "use strict";
+
+      // Objeto global para almacenar referencias de gráficos y no duplicar canvas
+      const charts = {
+        usuarios: null,
+        ingresos: null,
+        costos: null,
+        beneficio: null,
+        optimizacion: null,
+        velUsuarios: null,
+        optInversion: null,
+        rendimiento: null
+      };
+
+      // ════════════════════════════════════════════════════════════
+      //  HELPERS — lectura de parámetros
+      // ════════════════════════════════════════════════════════════
+      const get = id => parseFloat(document.getElementById(id).value) || 0;
+
+      function params() {
+        return {
+          x: get('p_x'),
+          t: get('p_t'),
+          p: get('p_p'),
+          k: get('p_k'),
+          c: get('p_c'),
+          alpha: get('p_alpha'),
+          y: get('p_y'),
+          a: get('p_a'),
+          b: get('p_b'),
+          cc: get('p_cc'),
+        };
+      }
+
+      function fmt(n, dec = 2) {
+        return Number(n).toLocaleString('es-BO', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  MÉTODO MOSTRAR/OCULTAR ECUACIÓN
+      // ════════════════════════════════════════════════════════════
+      function toggleEq(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('visible');
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  FUNCIONES MATEMÁTICAS (Cálculo I)
+      // ════════════════════════════════════════════════════════════
+      function crecimientoUsuarios(t, a, b, c) {
+        return a * t * t + b * t + c;
+      }
+
+      function ingresos(x, p) { return p * x; }
+
+      function costos(x, k, c, alpha) { return k * x + c + alpha * x * x; }
+
+      function beneficio(x, p, k, c, alpha) { return ingresos(x, p) - costos(x, k, c, alpha); }
+
+      function derivadaBeneficio(p, k, alpha, x) { return (p - k) - 2 * alpha * x; }
+
+      function modeloMultivariable(x, y, p, k, alpha) {
+        return p * x * Math.log(y + 1) - k * y - alpha * x * x;
+      }
+
+      function optimizar(p, k, c, alpha) {
+        if (alpha === 0) return null;
+        const xOpt = (p - k) / (2 * alpha);
+        const bMax = beneficio(xOpt, p, k, c, alpha);
+        return { xOpt, bMax };
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  INTERPRETACIONES DINÁMICAS
+      // ════════════════════════════════════════════════════════════
+      function interpCrecimiento(u, a) {
+        let msg = '';
+        if (u <= 0) msg = '⚠️ La plataforma aún no registra usuarios activos.';
+        else if (u < 100) msg = '🌱 Fase inicial con pocos usuarios. Continúa la captación.';
+        else if (u < 10000) msg = '📈 Crecimiento moderado. La base de usuarios avanza de forma constante.';
+        else msg = '🚀 Crecimiento acelerado. Se recomienda escalar la infraestructura.';
+        if (a > 0) msg += ' El coeficiente a > 0 indica aceleración cuadrática (crecimiento cóncavo hacia arriba).';
+        else if (a < 0) msg += ' El coeficiente a < 0 indica que el crecimiento está desacelerándose.';
+        return msg;
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  INTERPRETACIÓN DE INGRESOS
+      // ════════════════════════════════════════════════════════════
+      function interpIngresos(i) {
+        if (i === 0) return '⚠️ Sin ingresos. Verifique el precio y el número de usuarios.';
+        if (i < 1000) return '🌱 Ingresos bajos. La plataforma está en etapa de adquisición de clientes.';
+        if (i < 100000) return '💡 Ingresos moderados. La plataforma comienza a ser sostenible.';
+        return '🏆 Ingresos elevados. La plataforma demuestra alto potencial de monetización.';
+      }
+
+      function interpBeneficio(b, dB, i, c) {
+        let lines = [];
+        if (b > 0) lines.push('La plataforma es rentable.');
+        else if (b < 0) lines.push('La plataforma presenta pérdidas.');
+        else lines.push('Punto de equilibrio exacto (B = 0).');
+        if (dB > 0) lines.push('El beneficio crece con el número de usuarios.');
+        else if (dB < 0) lines.push('El beneficio decrece con el número de usuarios (se pasó el óptimo).');
+        else lines.push('Estás exactamente en el volumen de usuarios óptimo.');
+        if (c > i) lines.push('Se recomienda reducir costos operativos o aumentar el precio de suscripción.');
+        return lines.join('<br>');
+      }
+
+      function interpDerivada(dB) {
+        if (dB > 0) return '↑ La derivada es positiva → el beneficio aún puede crecer captando más usuarios.';
+        if (dB < 0) return '↓ La derivada es negativa → el coste cuadrático ralentiza el beneficio en este volumen.';
+        return '⭐ La derivada es cero → beneficio máximo absoluto alcanzado.';
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  MÉTODOS DE RENDERIZADO DE GRÁFICOS (Chart.js)
+      // ════════════════════════════════════════════════════════════
+      function resetChart(key) {
+        if (charts[key]) {
+          charts[key].destroy();
+        }
+      }
+
+      function mostrarContenedorGrafico(id) {
+        document.getElementById(id).classList.add('show');
+      }
+
+      // 1. Gráfico de Crecimiento de Usuarios U(t)
+      function drawUsuariosChart(a, b, c, tMax) {
+        mostrarContenedorGrafico('container-chart-usuarios');
+        resetChart('usuarios');
+
+        const labels = [];
+        const data = [];
+        const step = tMax / 10;
+        for (let i = 0; i <= 10; i++) {
+          const t = parseFloat((i * step).toFixed(2));
+          labels.push(`t=${t}`);
+          data.push(crecimientoUsuarios(t, a, b, c));
+        }
+
+        const ctx = document.getElementById('chart-usuarios').getContext('2d');
+        charts.usuarios = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Usuarios Proyectados U(t)',
+              data: data,
+              borderColor: '#2563eb',
+              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#475569', font: { family: 'Inter' } } }
+            },
+            scales: {
+              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
+            }
+          }
+        });
+      }
+
+      // 2. Gráfico de Ingresos I(x)
+      function drawIngresosChart(p, xVal) {
+        mostrarContenedorGrafico('container-chart-ingresos');
+        resetChart('ingresos');
+
+        const labels = [];
+        const data = [];
+        const step = xVal / 5;
+        for (let i = 0; i <= 5; i++) {
+          const x = Math.round(i * step);
+          labels.push(`x=${x}`);
+          data.push(ingresos(x, p));
+        }
+
+        const ctx = document.getElementById('chart-ingresos').getContext('2d');
+        charts.ingresos = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Ingresos I(x) = p·x',
+              data: data,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.05)',
+              fill: true,
+              tension: 0,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#475569' } }
+            },
+            scales: {
+              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
+            }
+          }
+        });
+      }
+
+      // 3. Gráfico de Costos C(x)
+      function drawCostosChart(k, c, alpha, xVal) {
+        mostrarContenedorGrafico('container-chart-costos');
+        resetChart('costos');
+
+        const labels = [];
+        const dataCostos = [];
+        const dataLineal = [];
+        const step = xVal / 10;
+        for (let i = 0; i <= 10; i++) {
+          const x = Math.round(i * step);
+          labels.push(`x=${x}`);
+          dataCostos.push(costos(x, k, c, alpha));
+          dataLineal.push(k * x + c);
+        }
+
+        const ctx = document.getElementById('chart-costos').getContext('2d');
+        charts.costos = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Costo Total C(x)',
+                data: dataCostos,
+                borderColor: '#d97706',
+                backgroundColor: 'rgba(217, 119, 6, 0.05)',
+                fill: false,
+                tension: 0.2,
+                borderWidth: 2.5
+              },
+              {
+                label: 'Gasto Lineal Base (k·x + c)',
+                data: dataLineal,
+                borderColor: '#64748b',
+                borderDash: [5, 5],
+                fill: false,
+                tension: 0,
+                borderWidth: 1.5
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#475569' } }
+            },
+            scales: {
+              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
+            }
+          }
+        });
+      }
+
+      // 4. Gráfico de Beneficio B(x)
+      function drawBeneficioChart(p, k, c, alpha, xVal) {
+        mostrarContenedorGrafico('container-chart-beneficio');
+        resetChart('beneficio');
+
+        const labels = [];
+        const dataBeneficio = [];
+        const step = xVal / 10;
+        for (let i = 0; i <= 10; i++) {
+          const x = Math.round(i * step);
+          labels.push(`x=${x}`);
+          dataBeneficio.push(beneficio(x, p, k, c, alpha));
+        }
+
+        const ctx = document.getElementById('chart-beneficio').getContext('2d');
+        charts.beneficio = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: 'Beneficio Neto B(x)',
+              data: dataBeneficio,
+              borderColor: '#dc2626',
+              backgroundColor: 'rgba(220, 38, 38, 0.05)',
+              fill: true,
+              tension: 0.2,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#475569' } }
+            },
+            scales: {
+              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } }
+            }
+          }
+        });
+      }
+
+      // 5. Gráfico de Optimización (Muestra el punto óptimo x* claramente)
+      function drawOptimizacionChart(p, k, c, alpha, xOpt) {
+        mostrarContenedorGrafico('container-chart-optimizacion');
+        resetChart('optimizacion');
+
+        const rangeMax = xOpt > 0 ? xOpt * 2 : 2000;
+        const labels = [];
+        const dataB = [];
+        const step = rangeMax / 12;
+
+        for (let i = 0; i <= 12; i++) {
+          const x = Math.round(i * step);
+          labels.push(x);
+          dataB.push(beneficio(x, p, k, c, alpha));
+        }
+
+        const ctx = document.getElementById('chart-optimizacion').getContext('2d');
+        charts.optimizacion = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Función de Beneficio B(x)',
+                data: dataB,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                fill: true,
+                tension: 0.2,
+                borderWidth: 2
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#475569' } },
+            },
+            scales: {
+              y: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' } },
+              x: { grid: { color: '#e2e8f0' }, ticks: { color: '#64748b' }, title: { display: true, text: 'Usuarios (x)' } }
+            }
+          }
+        });
+      }
+
+      function drawVelUsuariosChart(a, b, tMax) {
+        mostrarContenedorGrafico('container-chart-vel-usuarios');
+        resetChart('velUsuarios');
+        const labels = [];
+        const data = [];
+        const step = tMax / 10;
+        for (let i = 0; i <= 10; i++) {
+          const t = parseFloat((i * step).toFixed(2));
+          labels.push(`t=${t}`);
+          data.push(2 * a * t + b);
+        }
+        const ctx = document.getElementById('chart-vel-usuarios').getContext('2d');
+        charts.velUsuarios = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{ label: "Velocidad U'(t)", data: data, borderColor: '#059669', fill: false, tension: 0.1 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      function drawOptInversionChart(x, p, k) {
+        mostrarContenedorGrafico('container-chart-opt-inversion');
+        resetChart('optInversion');
+        const labels = [];
+        const data = [];
+        let yStar = k > 0 ? (p * x / k) - 1 : 0;
+        if (yStar < 0 || !isFinite(yStar)) yStar = 0;
+        const maxy = Math.max(yStar * 2, 1000);
+        const step = maxy / 10;
+        for (let i = 0; i <= 10; i++) {
+          const y = Math.round(i * step);
+          labels.push(`y=${y}`);
+          data.push(p * x * Math.log(y + 1) - k * y);
+        }
+        const ctx = document.getElementById('chart-opt-inversion').getContext('2d');
+        charts.optInversion = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{ label: 'Beneficio vs Inversión', data: data, borderColor: '#2563eb', fill: true, backgroundColor: 'rgba(37,99,235,0.1)' }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      function drawRendimientoChart(alpha, xMax) {
+        mostrarContenedorGrafico('container-chart-rendimiento');
+        resetChart('rendimiento');
+        const labels = [];
+        const data = [];
+        const step = xMax / 10;
+        for (let i = 0; i <= 10; i++) {
+          const x = Math.round(i * step);
+          labels.push(`x=${x}`);
+          data.push(alpha * x * x);
+        }
+        const ctx = document.getElementById('chart-rendimiento').getContext('2d');
+        charts.rendimiento = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{ label: 'Caída de Rendimiento (Penalización)', data: data, borderColor: '#dc2626', fill: true, backgroundColor: 'rgba(220,38,38,0.1)' }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      function drawMultivariable3D(p, k, alpha) {
+        mostrarContenedorGrafico('container-chart-multivariable');
+        const xVals = [];
+        const yVals = [];
+        const zVals = [];
+
+        for (let i = 0; i <= 20; i++) {
+          xVals.push(i * 100);
+        }
+        for (let j = 0; j <= 20; j++) {
+          yVals.push(j * 500);
+        }
+
+        for (let i = 0; i < yVals.length; i++) {
+          const row = [];
+          for (let j = 0; j < xVals.length; j++) {
+            row.push(modeloMultivariable(xVals[j], yVals[i], p, k, alpha));
+          }
+          zVals.push(row);
+        }
+
+        const data = [{
+          z: zVals,
+          x: xVals,
+          y: yVals,
+          type: 'surface',
+          colorscale: 'Viridis'
+        }];
+
+        const layout = {
+          title: 'Superficie de Beneficio F(x,y)',
+          autosize: true,
+          margin: { l: 0, r: 0, b: 0, t: 30 },
+          scene: {
+            xaxis: { title: 'Usuarios (x)' },
+            yaxis: { title: 'Inversión (y)' },
+            zaxis: { title: 'Beneficio (F)' }
+          }
+        };
+
+        Plotly.newPlot('chart-multivariable-3d', data, layout);
+      }
+
+      // ════════════════════════════════════════════════════════════
+      //  ACCIONES DE CÁLCULO
+      // ════════════════════════════════════════════════════════════
+
+      function calcularCrecimiento() {
+        const { t, a, b, cc } = params();
+        const u = crecimientoUsuarios(t, a, b, cc);
+        document.getElementById('ru-eq').textContent = `U(t) = ${a}·t² + ${b}·t + ${cc}`;
+        document.getElementById('ru-val').textContent = `${fmt(u)} usuarios`;
+        setInterp('ru-interp', interpCrecimiento(u, a), u >= 0 ? 'info' : 'neg');
+        show('res-usuarios');
+        drawUsuariosChart(a, b, cc, t);
+      }
+
+      function calcularIngresos() {
+        const { x, p } = params();
+        const i = ingresos(x, p);
+        document.getElementById('ri-eq').textContent = `I(x) = ${p} · ${x}`;
+        document.getElementById('ri-val').textContent = fmt(i);
+        setInterp('ri-interp', interpIngresos(i), i > 0 ? 'pos' : 'neg');
+        show('res-ingresos');
+        drawIngresosChart(p, x);
+      }
+
+      function calcularCostos() {
+        const { x, k, c, alpha } = params();
+        const costoLin = k * x + c;
+        const costoCuad = alpha * x * x;
+        const cTotal = costos(x, k, c, alpha);
+        document.getElementById('rc-eq').textContent = `C(x) = ${k}·x + ${c} + ${alpha}·x²`;
+        document.getElementById('rc-lineal').textContent = fmt(costoLin);
+        document.getElementById('rc-cuad').textContent = fmt(costoCuad);
+        document.getElementById('rc-val').textContent = fmt(cTotal);
+        const msg = alpha === 0
+          ? 'El modelo de costos es lineal.'
+          : costoCuad > costoLin
+            ? 'Será necesario ampliar la infraestructura.'
+            : 'El factor de escala es manejable dentro de los costos totales.';
+        setInterp('rc-interp', msg, 'neu');
+        show('res-costos');
+        drawCostosChart(k, c, alpha, x);
+      }
+
+      function calcularBeneficio() {
+        const { x, p, k, c, alpha } = params();
+        const i = ingresos(x, p);
+        const co = costos(x, k, c, alpha);
+        const b = i - co;
+        const dB = derivadaBeneficio(p, k, alpha, x);
+        document.getElementById('rb-eq').textContent = `B(x) = (${p} - ${k})x - ${c} - ${alpha}x²`;
+        document.getElementById('rb-ing').textContent = fmt(i);
+        document.getElementById('rb-cos').textContent = fmt(co);
+        const valEl = document.getElementById('rb-val');
+        valEl.textContent = fmt(b);
+        valEl.className = 'result-val ' + (b > 0 ? 'pos' : b < 0 ? 'neg' : 'neu');
+        const dbEl = document.getElementById('rb-db');
+        dbEl.textContent = fmt(dB);
+        dbEl.className = 'result-val ' + (dB > 0 ? 'pos' : dB < 0 ? 'neg' : 'neu');
+        setInterp('rb-interp', interpBeneficio(b, dB, i, co), b > 0 ? 'pos' : 'neg');
+        show('res-beneficio');
+        drawBeneficioChart(p, k, c, alpha, x);
+      }
+
+      function calcularDerivada() {
+        const { x, p, k, alpha } = params();
+        const dB = derivadaBeneficio(p, k, alpha, x);
+        const pMk = p - k;
+        const dua = 2 * alpha;
+
+        document.getElementById('rd-steps').innerHTML = `
+      <div class="step-h">Procedimiento — Regla de la Potencia:</div>
+      B(x)  = <span class="hl">(${p} - ${k})</span>·x − c − <span class="hl">${alpha}</span>·x²<br>
+      B(x)  = <span class="hl">${pMk}</span>·x − c − <span class="hl">${alpha}</span>·x²<br>
+      d/dx[<span class="hlb">${pMk}·x</span>] = <span class="hlb">${pMk}</span><br>
+      d/dx[<span class="hlb">−${alpha}·x²</span>]  = <span class="hlb">−${dua}·x</span><br>
+      <br>
+      <span class="step-h">B′(x) = (p−k) − 2·α·x</span><br>
+      B′(x) = <span class="hl">${pMk}</span> − <span class="hl">${dua}</span>·x<br>
+      <br>
+      Evaluado en x = <span class="star">${x}</span>:<br>
+      B′(<span class="star">${x}</span>) = ${pMk} − ${dua} × ${x} = <span class="star">${fmt(dB)}</span>
+    `;
+        const valEl = document.getElementById('rd-val');
+        valEl.textContent = fmt(dB);
+        valEl.className = 'result-val ' + (dB > 0 ? 'pos' : dB < 0 ? 'neg' : 'neu');
+        setInterp('rd-interp', interpDerivada(dB), dB >= 0 ? 'info' : 'neg');
+        show('res-derivada');
+      }
+
+      function calcularOptimizacion() {
+        const { p, k, c, alpha } = params();
+        const opt = optimizar(p, k, c, alpha);
+
+        if (!opt) {
+          document.getElementById('ro-steps').innerHTML =
+            '<div class="step-h">α = 0 — la función de beneficio es LINEAL</div>El modelo no puede optimizarse.';
+          document.getElementById('ro-kpis').innerHTML = '';
+          setInterp('ro-interp', '⚠️ Modelo no optimizable con α = 0.', 'neu');
+          show('res-optimizacion');
+          return;
+        }
+
+        const { xOpt, bMax } = opt;
+        const d2 = -2 * alpha;
+        const pMk = p - k;
+        const dua = 2 * alpha;
+
+        document.getElementById('ro-steps').innerHTML = `
+      <div class="step-h">Condición necesaria de primer orden: B′(x) = 0</div>
+      (p−k) − 2·α·x = 0<br>
+      <span class="hl">${pMk}</span> − <span class="hl">${dua}</span>·x = 0<br>
+      x = <span class="hl">${pMk}</span> / <span class="hl">${dua}</span><br>
+      <span class="star">x* = ${fmt(xOpt, 2)} usuarios óptimos</span><br>
+      <br>
+      <div class="step-h">Condición de segundo orden (confirmar máximo):</div>
+      B″(x) = −2·α = −2·(${alpha}) = <span class="${d2 < 0 ? 'hl' : 'hlb'}">${fmt(d2, 4)}</span><br>
+      ${d2 < 0 ? '✅ B″(x) < 0 → MÁXIMO CONFIRMADO' : '⚠️ No es un máximo — revisar parámetros'}
+    `;
+
+        document.getElementById('ro-kpis').innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label">Usuarios óptimos</div>
+        <div class="kpi-val ${xOpt >= 0 ? 'pos' : 'neg'}">${fmt(xOpt, 2)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Beneficio máximo</div>
+        <div class="kpi-val ${bMax >= 0 ? 'pos' : 'neg'}">${fmt(bMax)}</div>
+      </div>
+    `;
+
+        let msg = '';
+        if (xOpt < 0) msg = 'El número óptimo es negativo — el precio p podría ser menor que el coste variable k.';
+        else if (bMax < 0) msg = 'La plataforma presenta pérdidas estructurales.';
+        else msg = `El número óptimo de usuarios es ${fmt(xOpt, 0)} con un beneficio máximo de ${fmt(bMax)}.`;
+        if (xOpt > 1000) msg += '<br>Será necesario ampliar la infraestructura.';
+
+        setInterp('ro-interp', msg, bMax >= 0 && xOpt >= 0 ? 'pos' : 'neg');
+        show('res-optimizacion');
+        drawOptimizacionChart(p, k, c, alpha, xOpt);
+      }
+
+      function calcularMultivariable() {
+        const { x, y, p, k, alpha } = params();
+        const termIng = p * x * Math.log(y + 1);
+        const termKInf = k * y;
+        const termPen = alpha * x * x;
+        const f = termIng - termKInf - termPen;
+
+        document.getElementById('rm-ing').textContent = fmt(termIng);
+        document.getElementById('rm-kinf').textContent = fmt(termKInf);
+        document.getElementById('rm-pen').textContent = fmt(termPen);
+        const valEl = document.getElementById('rm-val');
+        valEl.textContent = fmt(f);
+        valEl.className = 'result-val ' + (f > 0 ? 'pos' : f < 0 ? 'neg' : 'neu');
+        const msg = f > 0
+          ? 'La combinación actual de usuarios e inversión genera un valor neto positivo.'
+          : 'Bajo la configuración actual la plataforma no cubre sus costos.';
+        setInterp('rm-interp', msg, f > 0 ? 'pos' : 'neg');
+        show('res-multivariable');
+        drawMultivariable3D(p, k, alpha);
+      }
+
+      function calcularVelocidadUsuarios() {
+        const { t, a, b } = params();
+        const vel = 2 * a * t + b;
+        document.getElementById('rvu-val').textContent = `${fmt(vel)} usuarios/mes`;
+        setInterp('rvu-interp', 'Tasa a la que se agregan nuevos usuarios en el mes ' + t, 'info');
+        show('res-vel-usuarios');
+        drawVelUsuariosChart(a, b, t);
+      }
+
+      function calcularOptInversion() {
+        const { x, p, k } = params();
+        let yStar = k > 0 ? (p * x / k) - 1 : 0;
+        if (yStar < 0 || !isFinite(yStar)) yStar = 0;
+        document.getElementById('roi-val').textContent = fmt(yStar);
+        setInterp('roi-interp', 'Inversión ideal para maximizar el retorno con ' + x + ' usuarios actuales.', 'info');
+        show('res-opt-inversion');
+        drawOptInversionChart(x, p, k);
+      }
+
+      function calcularRendimiento() {
+        const { x, alpha } = params();
+        const pen = alpha * x * x;
+        document.getElementById('rr-val').textContent = fmt(pen);
+        setInterp('rr-interp', 'Costo de penalización por saturación de infraestructura.', 'neg');
+        show('res-rendimiento');
+        drawRendimientoChart(alpha, x);
+      }
+
+      function calcularResumen() {
+        const q = params();
+        const u = crecimientoUsuarios(q.t, q.a, q.b, q.cc);
+        const i = ingresos(q.x, q.p);
+        const co = costos(q.x, q.k, q.c, q.alpha);
+        const b = i - co;
+        const dB = derivadaBeneficio(q.p, q.k, q.alpha, q.x);
+        const opt = optimizar(q.p, q.k, q.c, q.alpha);
+        const fxy = modeloMultivariable(q.x, q.y, q.p, q.k, q.alpha);
+
+        // Conclusiones
+        const conclusiones = [];
+        if (b > 0) conclusiones.push({ ico: '✅', txt: 'La plataforma es rentable.', cls: 'pos' });
+        else conclusiones.push({ ico: '❌', txt: 'La plataforma presenta pérdidas.', cls: 'neg' });
+        if (co > i) conclusiones.push({ ico: '⚠️', txt: 'Se recomienda reducir costos operativos o aumentar el precio de suscripción.', cls: 'neg' });
+        if (opt && opt.xOpt > 0 && opt.xOpt > q.x)
+          conclusiones.push({ ico: '💡', txt: `Para maximizar el beneficio al límite, incremente los usuarios a ${fmt(opt.xOpt, 0)} unidades.`, cls: 'info' });
+        if (opt && opt.xOpt > 1000)
+          conclusiones.push({ ico: '🏗️', txt: 'Será necesario ampliar la infraestructura.', cls: 'neu' });
+
+        const concHtml = conclusiones.map(c =>
+          `<div class="concl-item"><span class="concl-ico">${c.ico}</span><span>${c.txt}</span></div>`
+        ).join('');
+
+        document.getElementById('resumen-grid').innerHTML = `
+      <div class="summary-block">
+        <h4>📥 Parámetros de Entrada</h4>
+        ${sb('Usuarios (x)', fmt(q.x, 0))}
+        ${sb('Tiempo (t)', fmt(q.t))}
+        ${sb('Precio (p)', fmt(q.p))}
+        ${sb('Costo variable (k)', fmt(q.k))}
+        ${sb('Costo fijo (c)', fmt(q.c))}
+        ${sb('Factor α', q.alpha)}
+        ${sb('Inversión (y)', fmt(q.y))}
+        ${sb('Coef. a', q.a)}
+        ${sb('Coef. b', q.b)}
+        ${sb('Coef. c', q.cc)}
+      </div>
+      <div class="summary-block">
+        <h4>📊 Resultados Calculados</h4>
+        ${sb('U(t) — Crecimiento', fmt(u, 0) + ' usuarios')}
+        ${sb('I(x) — Ingresos', fmt(i))}
+        ${sb('C(x) — Costos', fmt(co))}
+        ${sb('Beneficio', fmt(b), b >= 0 ? '#059669' : '#dc2626')}
+        ${sb('Derivada B\'(x)', fmt(dB), dB >= 0 ? '#2563eb' : '#dc2626')}
+        ${opt ? sb('x* — Usuarios óptimos', fmt(opt.xOpt, 2)) : sb('Optimización', 'α=0, no aplica')}
+        ${opt ? sb('B* — Beneficio máximo', fmt(opt.bMax), opt.bMax >= 0 ? '#059669' : '#dc2626') : ''}
+        ${sb('F(x,y) — Multivariable', fmt(fxy), fxy >= 0 ? '#059669' : '#dc2626')}
+      </div>
+      <div class="conclusions">
+        <h4>🏁 Conclusión</h4>
+        ${concHtml}
+      </div>
+    `;
+
+        show('res-resumen');
+      }
+
+      // Helpers de construcción HTML para el resumen
+      function sb(k, v, color = '') {
+        const style = color ? `style="color:${color}"` : '';
+        return `<div class="sb-row"><span class="sb-k">${k}</span><span class="sb-v" ${style}>${v}</span></div>`;
+      }
+
+      function show(id) {
+        document.getElementById(id).classList.add('show');
+      }
+
+      function setInterp(id, html, cls) {
+        const el = document.getElementById(id);
+        el.innerHTML = html;
+        el.className = `interp ${cls}`;
+      }
+
+      function mostrarSeccion(id, btn) {
+        // Ocultar todas las secciones
+        document.querySelectorAll('.section-card').forEach(c => c.classList.remove('visible'));
+        // Desactivar todos los botones
+        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+        // Mostrar sección seleccionada
+        document.getElementById(id).classList.add('visible');
+        btn.classList.add('active');
+      }
+    </script>
+</body>
+
+</html>
